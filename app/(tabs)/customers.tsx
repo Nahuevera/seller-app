@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, StyleSheet,
   ActivityIndicator, RefreshControl, Modal, ScrollView,
-  TextInput, SafeAreaView, Linking, Alert,
+  TextInput, Linking, Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { customerService } from '@/src/api/services';
 import { Customer } from '@/src/types';
 
@@ -13,6 +14,16 @@ const PRIMARY = '#3B82F6';
 const openPhone = (phone: string) => {
   Linking.openURL(`tel:${phone.replace(/\s/g, '')}`).catch(() =>
     Alert.alert('Error', 'No se pudo abrir la app de llamadas')
+  );
+};
+
+const openWhatsApp = (phone: string) => {
+  // Limpiar el número: sacar espacios, guiones, paréntesis y el + inicial
+  const clean = phone.replace(/[\s\-().+]/g, '');
+  // wa.me necesita código de país — si no empieza con 54 (AR) lo agregamos
+  const number = clean.startsWith('54') ? clean : `54${clean}`;
+  Linking.openURL(`https://wa.me/${number}`).catch(() =>
+    Alert.alert('Error', 'No se pudo abrir WhatsApp. ¿Está instalado?')
   );
 };
 
@@ -86,6 +97,9 @@ function CustomerDetailModal({ customer, visible, onClose }: {
               {customer.phone && (
                 <ActionBtn emoji="📞" label="Llamar" color="#059669" onPress={() => openPhone(customer.phone!)} />
               )}
+              {customer.phone && (
+                <ActionBtn emoji="💬" label="WhatsApp" color="#25D366" onPress={() => openWhatsApp(customer.phone!)} />
+              )}
               {customer.email && (
                 <ActionBtn emoji="✉️" label="Email" color="#2563EB" onPress={() => openEmail(customer.email!)} />
               )}
@@ -108,14 +122,35 @@ function CustomerDetailModal({ customer, visible, onClose }: {
               </TouchableOpacity>
             )}
             {customer.phone && (
-              <TouchableOpacity style={styles.infoRow} onPress={() => openPhone(customer.phone!)} activeOpacity={0.6}>
-                <Text style={styles.infoIcon}>📱</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.infoLabel}>Teléfono</Text>
-                  <Text style={[styles.infoValue, styles.infoLink]}>{customer.phone}</Text>
+              <View style={styles.phoneBlock}>
+                {/* Número */}
+                <View style={styles.phoneHeader}>
+                  <Text style={styles.infoIcon}>📱</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.infoLabel}>Teléfono</Text>
+                    <Text style={styles.infoValue}>{customer.phone}</Text>
+                  </View>
                 </View>
-                <Text style={styles.infoChevron}>›</Text>
-              </TouchableOpacity>
+                {/* Botones de acción */}
+                <View style={styles.phoneBtns}>
+                  <TouchableOpacity
+                    style={[styles.phoneBtn, { backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' }]}
+                    onPress={() => openPhone(customer.phone!)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.phoneBtnEmoji}>📞</Text>
+                    <Text style={[styles.phoneBtnText, { color: '#059669' }]}>Llamar</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.phoneBtn, { backgroundColor: '#F0FFF4', borderColor: '#86EFAC' }]}
+                    onPress={() => openWhatsApp(customer.phone!)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.phoneBtnEmoji}>💬</Text>
+                    <Text style={[styles.phoneBtnText, { color: '#25D366' }]}>WhatsApp</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
             )}
             {customer.address && (
               <TouchableOpacity style={styles.infoRow} onPress={() => openMaps(customer)} activeOpacity={0.6}>
@@ -327,4 +362,12 @@ const styles = StyleSheet.create({
   modalFooter:       { padding: 20, borderTopWidth: 1, borderTopColor: '#F3F4F6' },
   closeModalBtn:     { backgroundColor: '#111827', borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
   closeModalBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  // Bloque teléfono con 2 botones
+  phoneBlock:  { borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  phoneHeader: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 14 },
+  phoneBtns:   { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingBottom: 14 },
+  phoneBtn:    { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+                 gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5 },
+  phoneBtnEmoji: { fontSize: 16 },
+  phoneBtnText:  { fontSize: 13, fontWeight: '700' },
 });

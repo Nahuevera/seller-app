@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
-import { Alert, Text } from 'react-native';
+import { Alert, Text, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticTab } from '@/components/haptic-tab';
 import { useAuth } from '@/src/context/AuthContext';
 
@@ -35,6 +36,12 @@ function LogoutTab() {
 }
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+
+  // Altura base del tab bar + el inset inferior del sistema (barra de navegación Android)
+  const TAB_BAR_HEIGHT = 56;
+  const bottomInset = insets.bottom;
+
   return (
     <Tabs
       screenOptions={{
@@ -46,13 +53,21 @@ export default function TabLayout() {
           backgroundColor: '#fff',
           borderTopWidth: 1,
           borderTopColor: '#F3F4F6',
-          height: 64,
-          paddingBottom: 8,
+          height: TAB_BAR_HEIGHT + bottomInset,
+          paddingBottom: bottomInset > 0 ? bottomInset : 8,
           paddingTop: 6,
+          // Sombra iOS
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.06,
+          shadowRadius: 8,
+          // Elevación Android
+          elevation: 12,
         },
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '600',
+          marginBottom: Platform.OS === 'android' ? 2 : 0,
         },
       }}
     >

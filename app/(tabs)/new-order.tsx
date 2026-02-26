@@ -1,10 +1,11 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
+  View, Text, TouchableOpacity, StyleSheet,
   TextInput, FlatList, Modal, ScrollView, ActivityIndicator,
   Alert, KeyboardAvoidingView, Platform, Animated, Easing,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
 import {
   customerService, inventoryService, orderService,
   AddressSuggestion, AddressDetail,
@@ -942,6 +943,7 @@ const conf = StyleSheet.create({
 // ─── Main Screen ──────────────────────────────────────────────
 export default function NewOrderScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [customer,       setCustomer]       = useState<Customer | null>(null);
   const [cart,           setCart]           = useState<CartItem[]>([]);
   const [payment,        setPayment]        = useState<PaymentMethod>('EFECTIVO');
@@ -1435,7 +1437,7 @@ export default function NewOrderScreen() {
       </ScrollView>
 
       {/* Footer sticky */}
-      <View style={s.footer}>
+      <View style={[s.footer, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}>
         <View style={s.footerTop}>
           <View>
             <Text style={s.footerItems}>{cart.length} prod · {cart.reduce((a, i) => a + i.quantity, 0)} u.</Text>
