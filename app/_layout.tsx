@@ -6,10 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/src/context/AuthContext';
 
-// Suprimir warning de SafeAreaView deprecado que viene de librerías internas de Expo
-LogBox.ignoreLogs([
-  'SafeAreaView has been deprecated',
-]);
+
 
 SplashScreen.preventAutoHideAsync();
 

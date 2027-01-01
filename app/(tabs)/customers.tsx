@@ -5,6 +5,9 @@ import {
   TextInput, Linking, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ionicons      from '@expo/vector-icons/Ionicons';
+import FontAwesome   from '@expo/vector-icons/FontAwesome5';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { customerService } from '@/src/api/services';
 import { Customer } from '@/src/types';
 
@@ -18,9 +21,7 @@ const openPhone = (phone: string) => {
 };
 
 const openWhatsApp = (phone: string) => {
-  // Limpiar el número: sacar espacios, guiones, paréntesis y el + inicial
-  const clean = phone.replace(/[\s\-().+]/g, '');
-  // wa.me necesita código de país — si no empieza con 54 (AR) lo agregamos
+  const clean  = phone.replace(/[\s\-().+]/g, '');
   const number = clean.startsWith('54') ? clean : `54${clean}`;
   Linking.openURL(`https://wa.me/${number}`).catch(() =>
     Alert.alert('Error', 'No se pudo abrir WhatsApp. ¿Está instalado?')
@@ -40,10 +41,8 @@ const openMaps = (customer: Customer) => {
 
   let url: string;
   if (lat && lng) {
-    // Pin exacto con coordenadas guardadas en la DB
     url = `geo:${lat},${lng}?q=${lat},${lng}`;
   } else {
-    // Fallback texto si no hay geocoordinadas
     url = `geo:0,0?q=${encodeURIComponent(addr)}`;
   }
 
@@ -56,12 +55,16 @@ const openMaps = (customer: Customer) => {
 };
 
 // ─── Botón de acción ──────────────────────────────────────────
-function ActionBtn({ emoji, label, color, onPress }: {
-  emoji: string; label: string; color: string; onPress: () => void;
+function ActionBtn({ icon, label, color, onPress }: {
+  icon: React.ReactNode; label: string; color: string; onPress: () => void;
 }) {
   return (
-    <TouchableOpacity style={[styles.actionBtn, { borderColor: color + '33', backgroundColor: color + '10' }]} onPress={onPress} activeOpacity={0.7}>
-      <Text style={styles.actionEmoji}>{emoji}</Text>
+    <TouchableOpacity
+      style={[styles.actionBtn, { borderColor: color + '33', backgroundColor: color + '10' }]}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      {icon}
       <Text style={[styles.actionLabel, { color }]}>{label}</Text>
     </TouchableOpacity>
   );
@@ -84,7 +87,7 @@ function CustomerDetailModal({ customer, visible, onClose }: {
             <Text style={styles.avatarText}>{initial}</Text>
           </View>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-            <Text style={styles.closeBtnText}>✕</Text>
+            <Ionicons name="close" size={18} color="#374151" />
           </TouchableOpacity>
         </View>
 
@@ -95,16 +98,36 @@ function CustomerDetailModal({ customer, visible, onClose }: {
           {(customer.phone || customer.email || customer.address) && (
             <View style={styles.actionsRow}>
               {customer.phone && (
-                <ActionBtn emoji="📞" label="Llamar" color="#059669" onPress={() => openPhone(customer.phone!)} />
+                <ActionBtn
+                  icon={<Ionicons name="call" size={20} color="#059669" />}
+                  label="Llamar"
+                  color="#059669"
+                  onPress={() => openPhone(customer.phone!)}
+                />
               )}
               {customer.phone && (
-                <ActionBtn emoji="💬" label="WhatsApp" color="#25D366" onPress={() => openWhatsApp(customer.phone!)} />
+                <ActionBtn
+                  icon={<FontAwesome name="whatsapp" size={20} color="#25D366" />}
+                  label="WhatsApp"
+                  color="#25D366"
+                  onPress={() => openWhatsApp(customer.phone!)}
+                />
               )}
               {customer.email && (
-                <ActionBtn emoji="✉️" label="Email" color="#2563EB" onPress={() => openEmail(customer.email!)} />
+                <ActionBtn
+                  icon={<MaterialIcons name="email" size={20} color="#2563EB" />}
+                  label="Email"
+                  color="#2563EB"
+                  onPress={() => openEmail(customer.email!)}
+                />
               )}
               {customer.address && (
-                <ActionBtn emoji="📍" label="Mapa" color="#DC2626" onPress={() => openMaps(customer)} />
+                <ActionBtn
+                  icon={<Ionicons name="location" size={20} color="#DC2626" />}
+                  label="Mapa"
+                  color="#DC2626"
+                  onPress={() => openMaps(customer)}
+                />
               )}
             </View>
           )}
@@ -113,32 +136,35 @@ function CustomerDetailModal({ customer, visible, onClose }: {
           <View style={styles.infoSection}>
             {customer.email && (
               <TouchableOpacity style={styles.infoRow} onPress={() => openEmail(customer.email!)} activeOpacity={0.6}>
-                <Text style={styles.infoIcon}>📧</Text>
+                <View style={[styles.infoIconWrap, { backgroundColor: '#EFF6FF' }]}>
+                  <MaterialIcons name="email" size={20} color="#2563EB" />
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.infoLabel}>Email</Text>
                   <Text style={[styles.infoValue, styles.infoLink]}>{customer.email}</Text>
                 </View>
-                <Text style={styles.infoChevron}>›</Text>
+                <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
               </TouchableOpacity>
             )}
+
             {customer.phone && (
               <View style={styles.phoneBlock}>
-                {/* Número */}
                 <View style={styles.phoneHeader}>
-                  <Text style={styles.infoIcon}>📱</Text>
+                  <View style={[styles.infoIconWrap, { backgroundColor: '#F0FDF4' }]}>
+                    <Ionicons name="phone-portrait" size={20} color="#059669" />
+                  </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.infoLabel}>Teléfono</Text>
                     <Text style={styles.infoValue}>{customer.phone}</Text>
                   </View>
                 </View>
-                {/* Botones de acción */}
                 <View style={styles.phoneBtns}>
                   <TouchableOpacity
                     style={[styles.phoneBtn, { backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' }]}
                     onPress={() => openPhone(customer.phone!)}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.phoneBtnEmoji}>📞</Text>
+                    <Ionicons name="call" size={16} color="#059669" />
                     <Text style={[styles.phoneBtnText, { color: '#059669' }]}>Llamar</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -146,25 +172,31 @@ function CustomerDetailModal({ customer, visible, onClose }: {
                     onPress={() => openWhatsApp(customer.phone!)}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.phoneBtnEmoji}>💬</Text>
+                    <FontAwesome name="whatsapp" size={16} color="#25D366" />
                     <Text style={[styles.phoneBtnText, { color: '#25D366' }]}>WhatsApp</Text>
                   </TouchableOpacity>
                 </View>
               </View>
             )}
+
             {customer.address && (
               <TouchableOpacity style={styles.infoRow} onPress={() => openMaps(customer)} activeOpacity={0.6}>
-                <Text style={styles.infoIcon}>📍</Text>
+                <View style={[styles.infoIconWrap, { backgroundColor: '#FEF2F2' }]}>
+                  <Ionicons name="location" size={20} color="#DC2626" />
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.infoLabel}>Dirección</Text>
                   <Text style={[styles.infoValue, styles.infoLink]}>{customer.address}</Text>
                 </View>
-                <Text style={styles.infoChevron}>›</Text>
+                <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
               </TouchableOpacity>
             )}
+
             {customer.created_at && (
               <View style={[styles.infoRow, { borderBottomWidth: 0 }]}>
-                <Text style={styles.infoIcon}>📅</Text>
+                <View style={[styles.infoIconWrap, { backgroundColor: '#F5F3FF' }]}>
+                  <Ionicons name="calendar" size={20} color="#7C3AED" />
+                </View>
                 <View>
                   <Text style={styles.infoLabel}>Cliente desde</Text>
                   <Text style={styles.infoValue}>
@@ -239,10 +271,20 @@ export default function CustomersScreen() {
         </View>
         <View style={styles.cardInfo}>
           <Text style={styles.cardName}>{item.name}</Text>
-          {item.email ? <Text style={styles.cardSub}>{item.email}</Text> : null}
-          {item.phone ? <Text style={styles.cardSub}>📱 {item.phone}</Text> : null}
+          {item.email ? (
+            <View style={styles.cardSubRow}>
+              <MaterialIcons name="email" size={12} color="#9CA3AF" />
+              <Text style={styles.cardSub}>{item.email}</Text>
+            </View>
+          ) : null}
+          {item.phone ? (
+            <View style={styles.cardSubRow}>
+              <Ionicons name="call" size={12} color="#9CA3AF" />
+              <Text style={styles.cardSub}>{item.phone}</Text>
+            </View>
+          ) : null}
         </View>
-        <Text style={styles.cardArrow}>›</Text>
+        <Ionicons name="chevron-forward" size={20} color="#D1D5DB" />
       </TouchableOpacity>
     );
   };
@@ -257,7 +299,7 @@ export default function CustomersScreen() {
       </View>
 
       <View style={styles.searchWrapper}>
-        <Text style={styles.searchIcon}>🔍</Text>
+        <Ionicons name="search" size={16} color="#9CA3AF" style={{ marginRight: 8 }} />
         <TextInput
           style={styles.searchInput}
           value={search}
@@ -269,7 +311,7 @@ export default function CustomersScreen() {
         />
         {search.length > 0 && (
           <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.clearIcon}>✕</Text>
+            <Ionicons name="close-circle" size={18} color="#9CA3AF" />
           </TouchableOpacity>
         )}
       </View>
@@ -296,7 +338,7 @@ export default function CustomersScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={PRIMARY} />}
           ListEmptyComponent={
             <View style={{ alignItems: 'center', gap: 12 }}>
-              <Text style={{ fontSize: 40 }}>👥</Text>
+              <Ionicons name="people-outline" size={48} color="#D1D5DB" />
               <Text style={styles.emptyText}>
                 {search ? 'Sin resultados' : 'No hay clientes todavía'}
               </Text>
@@ -322,9 +364,7 @@ const styles = StyleSheet.create({
   pageTitle:         { fontSize: 26, fontWeight: '800', color: '#111827' },
   pageSub:           { fontSize: 12, color: '#9CA3AF', marginTop: 2 },
   searchWrapper:     { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 8, borderRadius: 14, borderWidth: 1.5, borderColor: '#E5E7EB', paddingHorizontal: 14, height: 46 },
-  searchIcon:        { fontSize: 15, marginRight: 8 },
   searchInput:       { flex: 1, fontSize: 14, color: '#111827' },
-  clearIcon:         { fontSize: 13, color: '#9CA3AF', fontWeight: '700', paddingLeft: 6 },
   countText:         { fontSize: 12, color: '#9CA3AF', paddingHorizontal: 20, paddingBottom: 6 },
   centered:          { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
   errorText:         { color: '#DC2626', fontSize: 14, fontWeight: '600' },
@@ -335,39 +375,37 @@ const styles = StyleSheet.create({
   card:              { backgroundColor: '#fff', borderRadius: 16, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: '#F3F4F6', elevation: 2, flexDirection: 'row', alignItems: 'center', gap: 14 },
   cardAvatar:        { width: 46, height: 46, borderRadius: 23, backgroundColor: '#EFF6FF', justifyContent: 'center', alignItems: 'center' },
   cardAvatarText:    { fontSize: 18, fontWeight: '800', color: PRIMARY },
-  cardInfo:          { flex: 1 },
+  cardInfo:          { flex: 1, gap: 2 },
   cardName:          { fontSize: 15, fontWeight: '700', color: '#111827' },
-  cardSub:           { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  cardArrow:         { fontSize: 22, color: '#D1D5DB' },
+  cardSubRow:        { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  cardSub:           { fontSize: 12, color: '#6B7280' },
+  // Modal
   modalContainer:    { flex: 1, backgroundColor: '#fff' },
   handle:            { width: 40, height: 4, backgroundColor: '#E5E7EB', borderRadius: 2, alignSelf: 'center', marginTop: 12 },
   modalHeader:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20 },
   avatar:            { width: 64, height: 64, borderRadius: 32, backgroundColor: '#EFF6FF', justifyContent: 'center', alignItems: 'center' },
   avatarText:        { fontSize: 28, fontWeight: '800', color: PRIMARY },
   closeBtn:          { padding: 8, backgroundColor: '#F3F4F6', borderRadius: 20 },
-  closeBtnText:      { fontSize: 14, color: '#374151', fontWeight: '700' },
   modalBody:         { flex: 1, paddingHorizontal: 20 },
   modalName:         { fontSize: 24, fontWeight: '800', color: '#111827', marginBottom: 20 },
   actionsRow:        { flexDirection: 'row', gap: 10, marginBottom: 24, flexWrap: 'wrap' },
   actionBtn:         { flex: 1, minWidth: 90, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 14, borderWidth: 1.5 },
-  actionEmoji:       { fontSize: 18 },
   actionLabel:       { fontSize: 13, fontWeight: '700' },
+  // Info rows
   infoSection:       { backgroundColor: '#F9FAFB', borderRadius: 16, overflow: 'hidden' },
   infoRow:           { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 14, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
-  infoIcon:          { fontSize: 20 },
+  infoIconWrap:      { width: 40, height: 40, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
   infoLabel:         { fontSize: 11, color: '#9CA3AF', fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
   infoValue:         { fontSize: 15, color: '#111827', fontWeight: '500', marginTop: 2 },
   infoLink:          { color: PRIMARY },
-  infoChevron:       { fontSize: 20, color: '#D1D5DB' },
+  // Footer
   modalFooter:       { padding: 20, borderTopWidth: 1, borderTopColor: '#F3F4F6' },
   closeModalBtn:     { backgroundColor: '#111827', borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
   closeModalBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  // Bloque teléfono con 2 botones
-  phoneBlock:  { borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
-  phoneHeader: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 14 },
-  phoneBtns:   { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingBottom: 14 },
-  phoneBtn:    { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-                 gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5 },
-  phoneBtnEmoji: { fontSize: 16 },
-  phoneBtnText:  { fontSize: 13, fontWeight: '700' },
+  // Bloque teléfono
+  phoneBlock:        { borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  phoneHeader:       { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 14 },
+  phoneBtns:         { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingBottom: 14 },
+  phoneBtn:          { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: 1.5 },
+  phoneBtnText:      { fontSize: 13, fontWeight: '700' },
 });

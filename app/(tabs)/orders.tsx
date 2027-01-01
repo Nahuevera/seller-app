@@ -3,11 +3,11 @@ import { useFocusEffect } from 'expo-router';
 import {
   View, Text, FlatList, TouchableOpacity, StyleSheet,
   ActivityIndicator, RefreshControl, Modal, ScrollView, TextInput,
-  SafeAreaView,
 } from 'react-native';
 import { useAuth } from '@/src/context/AuthContext';
 import { orderService } from '@/src/api/services';
 import { Order, OrderStatus, PaymentMethod } from '@/src/types';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const PRIMARY = '#3B82F6';
 const AMBER   = '#D97706';

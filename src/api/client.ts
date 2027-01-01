@@ -34,7 +34,7 @@ function resolveApiUrl(): string {
 
 export const GATEWAY_URL = resolveApiUrl();
 
-console.log('[API] Using gateway:', GATEWAY_URL);
+// console.log('[API] Using gateway:', GATEWAY_URL);
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let token: string | null = null;

@@ -5,7 +5,8 @@ import {
   Alert, KeyboardAvoidingView, Platform, Animated, Easing,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   customerService, inventoryService, orderService,
   AddressSuggestion, AddressDetail,
