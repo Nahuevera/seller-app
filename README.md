@@ -1,50 +1,53 @@
-# Welcome to your Expo app 👋
+# MichiMix – Aplicación móvil de gestión comercial y operativa
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil orientada a acompañar la gestión de pedidos, clientes y tareas comerciales y operativas de MichiMix.
 
-## Get started
+El proyecto reúne funciones para crear y consultar órdenes, revisar sus detalles y realizar el seguimiento de sus distintas etapas.
 
-1. Install dependencies
+## Funcionalidades identificadas
 
-   ```bash
-   npm install
-   ```
+- Consulta y gestión de órdenes.
+- Creación de nuevos pedidos.
+- Gestión y consulta de clientes.
+- Visualización del detalle de cada orden.
+- Seguimiento de estados:
+  - Pendiente.
+  - Aprobado.
+  - Rechazado.
+  - En producción.
+  - Lista.
+  - Enviado.
+  - Entregado.
+  - Cancelado.
+- Visualización de métodos de pago.
+- Organización de información para el seguimiento comercial y operativo.
 
-2. Start the app
+## Tecnologías
 
-   ```bash
-   npx expo start
-   ```
+- React Native
+- Expo SDK 53
+- React
+- TypeScript
+- Expo Router
+- Expo Notifications
+- Expo Secure Store
+- Socket.IO Client
 
-In the output, you'll find options to open the app in a
+## Ejecutar el proyecto
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Requisitos: Node.js y npm.
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Desde Expo CLI se puede abrir el proyecto en un dispositivo compatible o emulador, según la configuración disponible.
 
-## Learn more
+## Estado
 
-To learn more about developing your project with Expo, look at the following resources:
+Aplicación móvil en desarrollo.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Desarrollo
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Proyecto desarrollado individualmente por Nahuel Vera, con asistencia de herramientas de inteligencia artificial en las etapas de análisis, implementación y resolución de problemas.
